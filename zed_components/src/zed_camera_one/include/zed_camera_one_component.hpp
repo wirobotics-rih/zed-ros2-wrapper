@@ -22,6 +22,7 @@
 
 #include "sl_version.hpp"
 #include "sl_tools.hpp"
+#include "sl_async_image_pub.hpp"
 #include "sl_types.hpp"
 #include "sl_cuda_buffer.hpp"
 #include "visibility_control.hpp"
@@ -702,6 +703,22 @@ private:
   const std::string _srvSetSvoFrameName = "set_svo_frame";
   const std::string _srvRebootName = "reboot_camera";
   // <---- Services names
+
+  // Compressed image topics (image_transport plugins) encoded in a thread per
+  // topic instead of in the video thread. Declared last: its threads end
+  // before the publishers they use are destroyed.
+  bool _asyncCompression = true;
+  sl_tools::AsyncImagePub _asyncImagePub;
+  void publishCompressed(
+    const image_transport::Publisher & pub,
+    std::unique_ptr<sensor_msgs::msg::Image> msg)
+  {
+    if (_asyncCompression) {
+      _asyncImagePub.publish(pub, std::move(msg));
+    } else {
+      pub.publish(std::move(msg));
+    }
+  }
 };
 
 }  // namespace stereolabs

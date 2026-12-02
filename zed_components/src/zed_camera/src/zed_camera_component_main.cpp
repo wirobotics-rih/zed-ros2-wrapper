@@ -346,6 +346,8 @@ void ZedCamera::deInitNode()
 
   DEBUG_COMM("De-initializing ZED Component");
 
+  mAsyncImagePub.stop();
+
   // ----> Stop subscribers
   DEBUG_COMM("Stopping subscribers");
   mClickedPtSub.reset();
@@ -1040,6 +1042,10 @@ void ZedCamera::getTopicEnableParams()
     RCLCPP_INFO(get_logger(), " * Image format: BGRA 32-bit");
   }
 #endif
+  sl_tools::getParam(
+    shared_from_this(), "video.async_compression",
+    mAsyncCompression, mAsyncCompression,
+    " * Compressed image topics in threads of their own: ");
   sl_tools::getParam(
     shared_from_this(), "video.publish_left_right", mPublishImgLeftRight,
     mPublishImgLeftRight, " * Publish Left/Right images: ");

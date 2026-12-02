@@ -210,6 +210,8 @@ void ZedCameraOne::deInitNode()
   // Wait for a camera reboot in progress: it stops when it sees the flag above
   std::lock_guard<std::mutex> reboot_lock(_rebootMutex);
 
+  _asyncImagePub.stop();
+
   DEBUG_STREAM_SENS("Stopping temperatures timer");
   if (_tempPubTimer) {
     _tempPubTimer->cancel();
@@ -394,6 +396,10 @@ void ZedCameraOne::getTopicEnableParams()
     RCLCPP_INFO(get_logger(), " * Image format: BGRA 32-bit");
   }
 #endif
+  sl_tools::getParam(
+    shared_from_this(), "video.async_compression",
+    _asyncCompression, _asyncCompression,
+    " * Compressed image topics in threads of their own: ");
   sl_tools::getParam(
     shared_from_this(), "video.publish_rgb", _publishImgRgb,
     _publishImgRgb, " * Publish RGB image: ");

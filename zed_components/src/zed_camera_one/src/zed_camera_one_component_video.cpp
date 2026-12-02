@@ -792,7 +792,7 @@ void ZedCameraOne::publishImageWithInfo(
     // Publish to image_transport for compression plugin subscribers
     if (itPubImg.getNumSubscribers() > 0) {
       auto image = sl_tools::imageToROSmsg(img, imgFrameId, t, _usePubTimestamps);
-      itPubImg.publish(std::move(image));
+      publishCompressed(itPubImg, std::move(image));
     }
 
     // Publish sl::Mat directly via type-adapted publisher (zero-copy for IPC)
@@ -1389,7 +1389,7 @@ void ZedCameraOne::publishGpuImage(
   }
 
   if (it_sub) {
-    itPubImg.publish(sl_tools::imageToROSmsg(cpu_msg.mat, imgFrameId, stamp, false));
+    publishCompressed(itPubImg, sl_tools::imageToROSmsg(cpu_msg.mat, imgFrameId, stamp, false));
   }
 
   if (route.cpu) {

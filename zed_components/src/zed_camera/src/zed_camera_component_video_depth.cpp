@@ -2321,7 +2321,7 @@ void ZedCamera::publishStereoImages(const rclcpp::Time & t)
           it_sub ? std::make_unique<sensor_msgs::msg::Image>(*combined) : std::move(combined));
       }
       if (it_sub) {
-        mPubStereo.publish(std::move(combined));
+        publishCompressed(mPubStereo, std::move(combined));
       }
     } catch (std::system_error & e) {
       DEBUG_STREAM_COMM(" * Message publishing exception: " << e.what());
@@ -2534,7 +2534,7 @@ void ZedCamera::publishImageWithInfo(
     // theora, zstd). No duplicate on the base topic.
     if (itPubImg.getNumSubscribers() > 0) {
       auto image = sl_tools::imageToROSmsg(img, imgFrameId, t, mUsePubTimestamps);
-      itPubImg.publish(std::move(image));
+      publishCompressed(itPubImg, std::move(image));
     }
   } catch (std::system_error & e) {
     DEBUG_STREAM_COMM(" * Message publishing exception: " << e.what());
@@ -2676,7 +2676,7 @@ void ZedCamera::publishDepthMapWithInfo(
             it_sub ? std::make_unique<sensor_msgs::msg::Image>(*depth_img) : std::move(depth_img));
         }
         if (it_sub) {
-          mPubDepth.publish(std::move(depth_img));
+          publishCompressed(mPubDepth, std::move(depth_img));
         }
       } catch (std::system_error & e) {
         DEBUG_STREAM_COMM(" * Message publishing exception: " << e.what());
@@ -2726,7 +2726,7 @@ void ZedCamera::publishDepthMapWithInfo(
             openniDepthMsg));
       }
       if (it_sub) {
-        mPubDepth.publish(std::move(openniDepthMsg));
+        publishCompressed(mPubDepth, std::move(openniDepthMsg));
       }
     } catch (std::system_error & e) {
       DEBUG_STREAM_COMM(" * Message publishing exception: " << e.what());
@@ -4061,7 +4061,7 @@ void ZedCamera::publishGpuImage(
   }
 
   if (it_sub) {
-    itPubImg.publish(sl_tools::imageToROSmsg(cpu_msg.mat, imgFrameId, stamp, false));
+    publishCompressed(itPubImg, sl_tools::imageToROSmsg(cpu_msg.mat, imgFrameId, stamp, false));
   }
 
   if (route.cpu) {
@@ -4121,7 +4121,7 @@ void ZedCamera::publishGpuStereoImages(
       }
     }
     if (it_sub) {
-      itPubImg.publish(std::move(combined));
+      publishCompressed(itPubImg, std::move(combined));
     }
   } catch (std::system_error & e) {
     DEBUG_STREAM_COMM(" * Message publishing exception: " << e.what());

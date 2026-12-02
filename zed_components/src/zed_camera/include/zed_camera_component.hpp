@@ -25,6 +25,7 @@
 
 #include "sl_version.hpp"
 #include "sl_tools.hpp"
+#include "sl_async_image_pub.hpp"
 #include "sl_cuda_buffer.hpp"
 #include "sl_types.hpp"
 #include "visibility_control.hpp"
@@ -1504,6 +1505,22 @@ private:
   std::unique_ptr<sl_tools::GNSSReplay> mGnssReplay;
   uint64_t mGnssReplayLastTs = 0;  // Timestamp of the last pose used for GNSS replay
   // <---- SVO v2
+
+  // Compressed image topics (image_transport plugins) encoded in a thread per
+  // topic instead of in the video thread. Declared last: its threads end
+  // before the publishers they use are destroyed.
+  bool mAsyncCompression = true;
+  sl_tools::AsyncImagePub mAsyncImagePub;
+  void publishCompressed(
+    const image_transport::Publisher & pub,
+    std::unique_ptr<sensor_msgs::msg::Image> msg)
+  {
+    if (mAsyncCompression) {
+      mAsyncImagePub.publish(pub, std::move(msg));
+    } else {
+      pub.publish(std::move(msg));
+    }
+  }
 };
 
 }  // namespace stereolabs

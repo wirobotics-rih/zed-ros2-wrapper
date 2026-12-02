@@ -303,6 +303,7 @@ set(SL_TOOLS_INC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tools/include/sl_types.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tools/include/sl_type_adapter.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tools/include/sl_cuda_buffer.hpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/tools/include/sl_async_image_pub.hpp
 )
 
 set(SL_TOOLS_SRC
